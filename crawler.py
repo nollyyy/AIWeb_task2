@@ -9,9 +9,9 @@ Test the crawler with a simple website, e.g., https://info.cern.ch/hypertext/WWW
 
 # Crawling algorithm
 
-# Initialize stack with start URL
-# While stack is not empty:
-    # Pop first URL
+# Initialize stack with start URL d
+# While stack is not empty: d
+    # Pop first URL d
     # If not visited recently:
         # Get the content
         # Analyse it and updates the index
@@ -19,33 +19,36 @@ Test the crawler with a simple website, e.g., https://info.cern.ch/hypertext/WWW
         # Update visited lst
 
 
-
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urldefrag, urljoin
 
 # where to start crawling
-root = "https://www.uni-osnabrueck.de/fb8/en/ikw"
+root = "https://info.cern.ch/hypertext/WWW/TheProject.html"
+
 
 agenda = [root] # what to crawl next
 
+# aha es macht also einen stack
 while agenda:
     url = agenda.pop()
 
-    # Get the page
+    # Get the page (get the content???)
     r = requests.get(
         url,
         headers={"User-Agent": "AIWebPageCheck/1.0"},
         timeout=15,
     )
 
-    # Check the status code and skip if not 200 OK
+    # Check the status code and skip if not 200 (200 = successful)
     print("Get", r.status_code, r.url)
     if r.status_code != 200:
         continue
     
     # Parse the page and find all links
     soup = BeautifulSoup(r.content, "html.parser")
+
+    # was ist a[href]?
     for link in soup.select("a[href]"):
 
         # Get the absolute URL of the link, and remove any fragment (the part after #)
