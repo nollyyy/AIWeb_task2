@@ -39,25 +39,42 @@ while agenda:
     # check if the url has been visited already
     if url not in vis_list:
 
-        # get the content 
-        r = requests.get(
-            url,
-            headers={"User-Agent": "AIWebPageCheck/1.0"},
-            timeout=15,
-        )
+        # get the content (here because it always stopped completely when it could not connect)
+        try:
+            r = requests.get(
+                url,
+                headers={"User-Agent": "AIWebPageCheck/1.0"},
+                timeout=15,
+            )
 
-        print(r)
+            r.raise_for_status()
+
+        except requests.exceptions.RequestException as e:
+            print(f"Could not access {url}: {e}")
+            continue
 
         # Check the status code and skip if not 200 (200 = successful)
         print("Get", r.status_code, r.url)
         if r.status_code != 200:
             continue
 
-        # analyse and update index
-        index.idx.update(r)
-
         # Parse the page and find all links
         soup = BeautifulSoup(r.content, "html.parser")
+
+        # check that direct html
+
+
+        # check that on same server
+
+        # analyse and update index
+        text = soup.get_text(" ",strip=True)
+        keys = text.lower().split()
+
+        for key in keys:
+            if key not in index.idx:
+                index.idx.update({"key":"url"})
+
+        
 
         for link in soup.select("a[href]"):
         
@@ -67,12 +84,11 @@ while agenda:
                 print("Found ", target)
 
             # add the links to agenda stack
-            agenda.add(target)
+            agenda.append(target)
 
         # update visited list with url
-        list.add(url)
+        vis_list.append(url)
 
-
-#print(index.idx)
+print(index.idx)
 
         
