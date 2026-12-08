@@ -55,4 +55,3 @@ while agenda:
         target, _ = urldefrag(urljoin(r.url, link["href"]))
         if (target == root or target.startswith(root + "/")):
             print("Found ", target)
-
