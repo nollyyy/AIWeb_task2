@@ -21,11 +21,12 @@ Test the crawler with a simple website, e.g., https://info.cern.ch/hypertext/WWW
 
 import requests
 from bs4 import BeautifulSoup
-from urllib.parse import urldefrag, urljoin
+from urllib.parse import urldefrag, urljoin, urlparse
 import index
 
-# where to start crawling
+# where to start crawling and the root_domain so we can stay on the same server
 root = "http://info.cern.ch/hypertext/WWW/TheProject.html"
+root_domain = urlparse(root).hostname
 
 # visited list
 vis_list = []
@@ -36,7 +37,7 @@ agenda = [root] # what to crawl next
 while agenda:
     url = agenda.pop()
 
-    # check if the url has been visited already
+    # check if the url has been visited already and if still on server??
     if url not in vis_list:
 
         # get the content (here because it always stopped completely when it could not connect)
@@ -58,13 +59,26 @@ while agenda:
         if r.status_code != 200:
             continue
 
+        content_type = r.headers.get("Content-Type", "")
+        if "text/html" not in content_type.lower():
+            continue
+
         # Parse the page and find all links
         soup = BeautifulSoup(r.content, "html.parser")
 
-        # check that direct html
+        for link in soup.select("a[href]"):
+                
+            # Get the absolute URL of the link, and remove any fragment (the part after #)
+            target, _ = urldefrag(urljoin(r.url, link["href"]))
 
+            # get domain of target so we can stay on same server
+            target_domain = urlparse(target).hostname
 
-        # check that on same server
+            if target_domain == root_domain:
+                print("Found ", target)
+
+                # add the links to agenda stack
+                agenda.append(target)   
 
         # analyse and update index
         text = soup.get_text(" ",strip=True)
@@ -72,23 +86,15 @@ while agenda:
 
         for key in keys:
             if key not in index.idx:
-                index.idx.update({"key":"url"})
-
-        
-
-        for link in soup.select("a[href]"):
-        
-            # Get the absolute URL of the link, and remove any fragment (the part after #)
-            target, _ = urldefrag(urljoin(r.url, link["href"]))
-            if (target == root or target.startswith(root + "/")):
-                print("Found ", target)
-
-            # add the links to agenda stack
-            agenda.append(target)
+                index.idx.update({key:target})
 
         # update visited list with url
         vis_list.append(url)
 
-print(index.idx)
 
-        
+# check check check
+print(len(vis_list))
+print(len(index.idx))
+print("yuhuuu")
+
+#(target_domain == root_domain or 
