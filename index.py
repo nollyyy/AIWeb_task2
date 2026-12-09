@@ -17,7 +17,8 @@ def create_entry(title, content):
     # create schema, index and writer if does not exist yet
     if not schema:
         schema = Schema(title=TEXT(stored=True), content=TEXT)
-        
+
+    if not idx:    
         # Create an index in the directory indexdr (the directory must already exist!)
         idx = create_in("indexdir", schema)
         writer = idx.writer()
