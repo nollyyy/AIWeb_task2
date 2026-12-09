@@ -1,35 +1,44 @@
 #idx = dict()
 
-from whoosh.index import create_in
+from whoosh.index import create_in, open_dir
 from whoosh.fields import *
 from whoosh.qparser import QueryParser
+import os
 
-schema = Schema(title=TEXT(stored=True), content=TEXT)
+# define schema with title and content
+schema = Schema(title=TEXT(stored=True), content=TEXT(stored=True))
         
 # Create an index in the directory indexdr (the directory must already exist!)
 idx = create_in("indexdir", schema)
-writer = idx.writer()
 
-def create_entry(title, content):
+def create_entry(writer, title, content):
     """
     title, content: string
     """
     # create schema, index and writer if does not exist yet
-    if not schema:
-        schema = Schema(title=TEXT(stored=True), content=TEXT)
-
-    if not idx:    
+    if os.path.exists("indexdir"):
+        idx = open_dir("indexdir") 
+    else:
         # Create an index in the directory indexdr (the directory must already exist!)
         idx = create_in("indexdir", schema)
-        writer = idx.writer()
+        
+    
 
-    writer.add_document(title=title, content=content)
-    writer.commit()
+    result = retrieve_data(idx, title)
+
+    if result:
+        combined_content = result[0]["content"] + content
+        writer.update_document(title=title, content=combined_content)
+    else:
+        writer.add_document(title=title, content=content)
+        
 
 def retrieve_data(idx,key):
     """
     idx: index.idx
     key: string
+
+    results: results object??
     """
     # Retrieving data
     with idx.searcher() as searcher:
@@ -37,9 +46,14 @@ def retrieve_data(idx,key):
         query = QueryParser("content", idx.schema).parse(key)
         results = searcher.search(query)
 
+        hits = []
+
         # print all results
         for r in results:
             print(r)
+            hits.append({"title": r["title"], "content": r["content"]})
+
+        return hits
 
 
 

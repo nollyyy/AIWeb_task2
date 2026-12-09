@@ -86,14 +86,15 @@ while agenda and count<2:
         text = soup.get_text(" ",strip=True)
         keys = text.lower().split()
 
+        # create a writer for whoosh
+        writer = index.idx.writer()
+
         # also iwie muss man noch zugreifen mit whoosh und das alles checken lol, 
         # vielleicht auch noch eine funktion in index um einträge zu checken? nicht nur zu receiven
         for key in keys:
-            if key not in index.idx:
-                index.create_entry(key, target)
-            elif key in index.idx:
-                if target not in index.idx[key]:
-                    index.create_entry(key, target)
+            index.create_entry(writer, key, target)
+
+        writer.commit()   
 
         # update visited list with url
         vis_list.append(url)
@@ -102,9 +103,14 @@ while agenda and count<2:
 
 # check check check
 print(len(vis_list))
-print(len(index.idx))
-d2 = dict(list(index.idx.items())[:3])
-print(d2)
+#print(len(index.idx))
+#d2 = dict(list(index.idx.items())[:3])
+#print(d2)
 print("yuhuuu")
+
+def search_index():
+    """
+    search the index for keywords in content
+    """
 
 #(target_domain == root_domain or 
