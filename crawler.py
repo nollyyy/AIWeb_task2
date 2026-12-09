@@ -33,8 +33,10 @@ vis_list = []
 
 agenda = [root] # what to crawl next
 
+count = 0
+
 # aha es macht also einen stack
-while agenda:
+while agenda and count<2:
     url = agenda.pop()
 
     # check if the url has been visited already and if still on server??
@@ -86,15 +88,21 @@ while agenda:
 
         for key in keys:
             if key not in index.idx:
-                index.idx.update({key:target})
+                index.idx.update({key:[target]})
+            elif key in index.idx:
+                if target not in index.idx[key]:
+                    index.idx[key].append(target)
 
         # update visited list with url
         vis_list.append(url)
 
+        count += 1
 
 # check check check
 print(len(vis_list))
 print(len(index.idx))
+d2 = dict(list(index.idx.items())[:3])
+print(d2)
 print("yuhuuu")
 
 #(target_domain == root_domain or 
