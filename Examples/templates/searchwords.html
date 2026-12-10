@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Search machine</title>
+        <style>
+            body {
+                background-image: url('/static/images/labyrinth.png');
+            }
+            h1{
+                background-color: rgba(141, 164, 103, 0.8);
+            }
+            .wowie{
+                background-color: rgba(141, 164, 103, 0.8);
+            }
+            ul{
+                background-color: beige
+            }
+            .hide {
+                display: none;
+            }
+                
+            .myDIV:hover + .hide {
+                display: block;
+                color:chocolate;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Search results</h1>
+        <p class="wowie">you searched for</p>
+        <p class="wowie">{{revwords}}</p> 
+        <br> 
+        <br>
+        <h2 class="wowie">we have found the following websites that could be a match:</h2>
+        <ul>
+            {% for item in links %}
+                <li class="myDIV"><a href="{{item}}">{{item}}</a></li>
+                <div class="hide"> <i>An example sentence from this website:</i> {{exmpl}}</div>
+                <!-- <li>{{ item }} </p> -->
+            {% endfor %}
+        </ul>
+        <!-- <a href="https://de.wikipedia.org/wiki/Wikipedia:Hauptseite">{{link}}</a>  -->
+    </body>
+</html>
