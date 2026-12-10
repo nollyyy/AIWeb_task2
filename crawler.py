@@ -33,10 +33,10 @@ vis_list = []
 
 agenda = [root] # what to crawl next
 
-count = 0
+#count = 0
 
 # aha es macht also einen stack
-while agenda and count<2:
+while agenda and len(vis_list)<5:
     url = agenda.pop()
 
     # check if the url has been visited already and if still on server??
@@ -86,20 +86,17 @@ while agenda and count<2:
         text = soup.get_text(" ",strip=True)
         keys = text.lower().split()
 
-        # create a writer for whoosh
-        writer = index.idx.writer()
 
         # also iwie muss man noch zugreifen mit whoosh und das alles checken lol, 
         # vielleicht auch noch eine funktion in index um einträge zu checken? nicht nur zu receiven
         for key in keys:
+            # create a writer for whoosh
+            writer = index.idx.writer()
             index.create_entry(writer, key, target)
-
-        writer.commit()   
 
         # update visited list with url
         vis_list.append(url)
 
-        count += 1
 
 # check check check
 print(len(vis_list))
@@ -107,10 +104,5 @@ print(len(vis_list))
 #d2 = dict(list(index.idx.items())[:3])
 #print(d2)
 print("yuhuuu")
-
-def search_index():
-    """
-    search the index for keywords in content
-    """
 
 #(target_domain == root_domain or 
