@@ -20,7 +20,7 @@ def searchwords():
     exmpl = "not found"
     if result:
         links = result[0]["url"].split("\n")
-        exmpl = result[0]["text"][:150]
+        exmpl = result[0]["text"].split("\n")
     else:
         links = []
 
