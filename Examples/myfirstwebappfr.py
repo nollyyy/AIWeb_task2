@@ -1,4 +1,5 @@
 from flask import Flask, request, render_template
+from index import retrieve_data, idx
 
 app = Flask(__name__)
 
@@ -13,10 +14,18 @@ def searchwords():
     global lastrev
     rev = request.args['rev']
     revwords = rev.split()
-    links = ["https://de.wikipedia.org/wiki/Wikipedia:Hauptseite", "https://de.wikipedia.org/wiki/Wikipedia:Hauptseite"]
+    #links = ["https://de.wikipedia.org/wiki/Wikipedia:Hauptseite", "https://de.wikipedia.org/wiki/Wikipedia:Hauptseite"]
     exmpl = "hi, ich bin später ein Beispielsatz."
+
+    links=[]
+    for revwordy in revwords:
+        data = retrieve_data(idx,revwordy)
+        link = [entry['content'] for entry in data]
+        links.extend(link)
+    
     resp= render_template('searchwords.html', revwords=revwords, lastrev=lastrev, links=links, exmpl=exmpl)
     lastrev=rev
+    
     return resp
 
 if __name__ == "__main__":
