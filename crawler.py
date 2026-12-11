@@ -18,6 +18,7 @@ agenda = [root]
 while agenda and len(vis_list)<2:
     # take the first url
     url = agenda.pop()
+    p_list = []
 
     # check if the url has been visited already
     if url not in vis_list:
@@ -63,17 +64,20 @@ while agenda and len(vis_list)<2:
                 # add the link to agenda
                 agenda.append(target)   
 
-        p_list = soup.find('p')
-        p_list = p_list.get_text(" ", strip=True)[:200] + ("...")
+        para = soup.find('p')
+        para = para.get_text(" ", strip=True)[:200] + ("...")
+        p_list.append(para)
 
         # get the keys
         text = soup.get_text(" ",strip=True)
         keys = text.lower().split()
+        count = 0
 
         for key in keys:
             # create a writer for whoosh and add keys with urls to index
             writer = index.idx.writer()
             index.create_entry(writer, key, url, p_list)
+            count += 1
 
         # update visited list with url
         vis_list.append(url)
