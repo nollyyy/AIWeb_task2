@@ -40,15 +40,19 @@ def create_entry(writer, key, url, text):
     if result:
         # split the existing urls at \n
         old_urls = result[0]["url"].split("\n")
+        old_texts = result[0]["text"].split("\n")
 
         # also check if the new url was already added to this key
         if url not in old_urls:
             old_urls.append(url)
+            old_texts.append(text)
 
         # join the urls with \n
         combined_urls = "\n".join(old_urls)
+        combined_texts = "\n".join(old_texts)
+        
 
-        writer.update_document(key=key, url=combined_urls, text=text)
+        writer.update_document(key=key, url=combined_urls, text=combined_texts)
         writer.commit()
     else:
         writer.add_document(key=key, url=url, text=text)
