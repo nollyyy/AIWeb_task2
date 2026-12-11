@@ -6,7 +6,6 @@ app = Flask(__name__)
 lastrev="none"
 
 
-
 @app.route("/")
 def start():
     return render_template('starttry.html')
@@ -19,26 +18,14 @@ def searchwords():
     result = index.retrieve_data(index.idx, revwords)
     exmpl = "not found"
     if result:
-        links = result[0]["url"].split("\n")
-        exmpl = result[0]["text"].split("\n")
+        links = result[0]["url"].split("|||")
+        text = result[0]["text"].split("|||")
     else:
         links = []
 
-# def searchwords():
-#     global lastrev
-#     rev = request.args['rev']
-#     #revwords = rev
-#     result = []
-#     for words in rev: 
-#         result = (index.retrieve_data(index.idx, words))
-#     exmpl = "not found"
-#     if result:
-#         for i in range(len(result)):           
-#             links = result[i]["url"].split("\n")
-#             exmpl = result[i]["text"][:150]
-#     else:
-#         links = []
-        
+    exmpl = list(zip(links, text))
+    #exmpl = dict()
+
     resp= render_template('searchwords.html', revwords=revwords, lastrev=lastrev, links=links, exmpl=exmpl)
     lastrev=rev
     

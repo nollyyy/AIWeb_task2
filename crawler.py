@@ -65,7 +65,11 @@ while agenda and len(vis_list)<2:
                 agenda.append(target)   
 
         para = soup.find('p')
-        para = para.get_text(" ", strip=True)[:100] + ("...")
+
+        if para == None:
+            para = "..."
+        else:
+            para = para.get_text(" ", strip=True)[:100] + ("...")
         #p_list.append(para)
 
         # get the keys

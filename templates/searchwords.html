@@ -18,7 +18,7 @@
             h2 span{
                 background-color: rgba(175, 196, 86, 0.8);
                 font-family: 'Courier New', monospace;
-                font-size: large
+                font-size: large;
                 border-radius: 10px;
                 padding: 5px;
             }
@@ -50,9 +50,9 @@
             <br>
             <h2><span>we have found the following websites that could be a match:</span></h2>
             <div style="background-color: beige;">
-                {% for item in links %}
+                {% for item, sent in exmpl %}
                     <p class="myDIV"><a href="{{item}}">{{item}}</a></p>
-                    <div class="hide"> <i> The first sentence from this website:</i> {{exmpl}} [...]</div>
+                    <div class="hide"> <i> The first sentence from this website:</i> {{sent}} </div>
                     <!-- <li>{{ item }} </p> -->
                 {% endfor %}
             </div>
