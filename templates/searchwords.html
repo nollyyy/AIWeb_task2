@@ -5,10 +5,18 @@
         <style>
             body {
                 background-image: url('/static/images/labyrinth.png');
+                margin-left: 30%;
+                margin-right: 30%;
             }
             h1 span{
                 background-color: rgba(141, 164, 103, 0.8);
                 text-decoration: underline;
+                border-radius: 10px;
+                padding: 5px;
+            }
+            h2 span{
+                background-color: rgba(141, 164, 103, 0.8);
+                border-radius: 10px;
                 padding: 5px;
             }
             .wowie{
@@ -18,9 +26,7 @@
                 color: beige;
                 font-size: x-large
             }
-            ul{
-                background-color: beige
-            }
+    
             .hide {
                 display: none;
             }
@@ -34,19 +40,19 @@
     <body>
         <center>
             <h1><span>Search results</span></h1>
-            <p class="wowie">you searched for:</p>
+            <p class="wowie"> you recently searched for: {{lastrev}}</p>
+            <p class="wowie"> now you searched for:</p>
             <p class="whitebig">{{revwords}}</p> 
             <br> 
             <br>
-            <h2 class="wowie">we have found the following websites that could be a match:</h2>
-            <ul>
+            <h2><span>we have found the following websites that could be a match:</span></h2>
+            <div style="background-color: beige;">
                 {% for item in links %}
-                    <li class="myDIV"><a href="{{item}}">{{item}}</a></li>
+                    <p class="myDIV"><a href="{{item}}">{{item}}</a></p>
                     <div class="hide"> <i> The first sentence from this website:</i> {{exmpl}} [...]</div>
                     <!-- <li>{{ item }} </p> -->
                 {% endfor %}
-            </ul>
-            <!-- <a href="https://de.wikipedia.org/wiki/Wikipedia:Hauptseite">{{link}}</a>  -->
+            </div>
         </center>
     </body>
 </html>
