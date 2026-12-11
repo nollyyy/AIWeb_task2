@@ -74,7 +74,7 @@ while agenda and len(vis_list)<2:
         for key in keys:
             # create a writer for whoosh and add keys with urls to index
             writer = index.idx.writer()
-            index.create_entry(writer, key, target, "\n".join(p_list))
+            index.create_entry(writer, key, url, "\n".join(p_list))
 
         # update visited list with url
         vis_list.append(url)
