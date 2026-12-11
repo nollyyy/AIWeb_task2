@@ -63,9 +63,8 @@ while agenda and len(vis_list)<2:
                 # add the link to agenda
                 agenda.append(target)   
 
-            p_list = soup.find_all('p')
-            
-            p_list = [element.get_text(" ", strip=True)[:10] for element in p_list]
+        p_list = soup.find('p')
+        p_list = p_list.get_text(" ", strip=True)[:200] + ("...")
 
         # get the keys
         text = soup.get_text(" ",strip=True)
@@ -74,7 +73,7 @@ while agenda and len(vis_list)<2:
         for key in keys:
             # create a writer for whoosh and add keys with urls to index
             writer = index.idx.writer()
-            index.create_entry(writer, key, url, "\n".join(p_list))
+            index.create_entry(writer, key, url, p_list)
 
         # update visited list with url
         vis_list.append(url)
