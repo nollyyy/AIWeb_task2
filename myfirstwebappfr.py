@@ -1,9 +1,11 @@
 from flask import Flask, request, render_template
-from index import retrieve_data, idx
+import index
 
 app = Flask(__name__)
 
 lastrev="none"
+
+
 
 @app.route("/")
 def start():
@@ -13,13 +15,18 @@ def start():
 def searchwords():
     global lastrev
     rev = request.args['rev']
-    revwords = rev.split()
-    #links = ["https://de.wikipedia.org/wiki/Wikipedia:Hauptseite", "https://de.wikipedia.org/wiki/Wikipedia:Hauptseite"]
+    revwords = rev
+    result = index.retrieve_data(index.idx, revwords)
+    if result:
+        links = result[0]["url"].split("\n")
+    else:
+        links = []
+        
     exmpl = "hi, ich bin später ein Beispielsatz."
 
     links=[]
     for revwordy in revwords:
-        data = retrieve_data(idx,revwordy)
+        data = index.retrieve_data(index.idx,revwordy)
         link = [entry['content'] for entry in data]
         links.extend(link)
     

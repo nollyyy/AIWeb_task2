@@ -6,12 +6,17 @@ from whoosh.qparser import QueryParser
 import os
 
 # define schema with title and content
-schema = Schema(title=TEXT(stored=True), content=TEXT(stored=True))
+schema = Schema(key=ID(stored=True, unique=True), url=TEXT(stored=True))
         
 # Create an index in the directory indexdr (the directory must already exist!)
-idx = create_in("indexdir", schema)
+#idx = create_in("indexdir", schema)
+if os.path.exists("indexdir"):
+    idx = open_dir("indexdir")
+else:
+    os.mkdir("indexdir")
+    idx = create_in("indexdir", schema)
 
-def create_entry(writer, title, content):
+def create_entry(writer, key, url):
     """
     title, content: string
     """
@@ -22,36 +27,48 @@ def create_entry(writer, title, content):
         # Create an index in the directory indexdr (the directory must already exist!)
         idx = create_in("indexdir", schema)
         
-    
+    # get the url(s) for a given key
+    result = retrieve_data(idx, key)
 
-    result = retrieve_data(idx, title)
-
+    # if there is a url already, combine them and add that to the key, if not make a new entry for that key
     if result:
-        combined_content = result[0]["content"] + content
-        writer.update_document(title=title, content=combined_content)
+        old_urls = result[0]["url"].split("\n")
+
+        if url not in old_urls:
+            old_urls.append(url)
+
+        combined_urls = "\n".join(old_urls)
+
+        writer.update_document(key=key, url=combined_urls)
+        writer.commit()
     else:
-        writer.add_document(title=title, content=content)
+        writer.add_document(key=key, url=url)
+        writer.commit()
         
 
-def retrieve_data(idx,key):
+def retrieve_data(idx, key):
     """
-    idx: index.idx
-    key: string
+    Get the stored urls for a given key.
 
-    results: results object??
+    Input:
+        idx: index.idx
+        key: string
+
+    Return: 
+        results object??
     """
-    # Retrieving data
+    # Retrieving data with a searcher
     with idx.searcher() as searcher:
         # find entries with the key
-        query = QueryParser("content", idx.schema).parse(key)
+        query = QueryParser("key", idx.schema).parse(key)
         results = searcher.search(query)
 
         hits = []
 
-        # print all results
+        # print all results and add them to hits
         for r in results:
-            print(r)
-            hits.append({"title": r["title"], "content": r["content"]})
+            #print(r)
+            hits.append({"key": r["key"], "url": r["url"]})
 
         return hits
 
