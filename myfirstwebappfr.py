@@ -24,11 +24,11 @@ def searchwords():
         
     exmpl = "hi, ich bin später ein Beispielsatz."
 
-    links=[]
-    for revwordy in revwords:
-        data = index.retrieve_data(index.idx,revwordy)
-        link = [entry['content'] for entry in data]
-        links.extend(link)
+    # links=[]
+    # for revwordy in revwords:
+    #     data = index.retrieve_data(index.idx,revwordy)
+    #     link = [entry['content'] for entry in data]
+    #     links.extend(link)
     
     resp= render_template('searchwords.html', revwords=revwords, lastrev=lastrev, links=links, exmpl=exmpl)
     lastrev=rev
