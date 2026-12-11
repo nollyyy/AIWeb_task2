@@ -15,7 +15,7 @@ vis_list = []
 agenda = [root] 
 
 # loop while there are still urls in agenda AND a safety stop
-while agenda and len(vis_list)<5:
+while agenda and len(vis_list)<2:
     # take the first url
     url = agenda.pop()
 
@@ -63,8 +63,9 @@ while agenda and len(vis_list)<5:
                 # add the link to agenda
                 agenda.append(target)   
 
-        p_list = soup.find_all('p')
-        p_list = [element.get_text(" ", strip=True) for element in p_list]
+            p_list = soup.find_all('p')
+            
+            p_list = [element.get_text(" ", strip=True)[:10] for element in p_list]
 
         # get the keys
         text = soup.get_text(" ",strip=True)
@@ -80,4 +81,4 @@ while agenda and len(vis_list)<5:
 
 
 # check check check
-print("Number of visited pages: " + len(vis_list))
+print("Number of visited pages: ", len(vis_list))

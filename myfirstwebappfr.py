@@ -5,8 +5,6 @@ app = Flask(__name__)
 
 lastrev="none"
 
-
-
 @app.route("/")
 def start():
     return render_template('starttry.html')
