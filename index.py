@@ -1,15 +1,12 @@
-#idx = dict()
-
 from whoosh.index import create_in, open_dir
 from whoosh.fields import *
 from whoosh.qparser import QueryParser
 import os
 
-# define schema with title and content
+# define schema with unique keys, urls and content previews
 schema = Schema(key=ID(stored=True, unique=True), url=TEXT(stored=True), text=TEXT(stored=True))
         
-# Create an index in the directory indexdr (the directory must already exist!)
-#idx = create_in("indexdir", schema)
+# Create an index in the directory indexdr if it does not exist yet(the directory must already exist!)
 if os.path.exists("indexdir"):
     idx = open_dir("indexdir")
 else:
@@ -18,9 +15,18 @@ else:
 
 def create_entry(writer, key, url, text):
     """
-    title, content: string
+    Creates a new entry if the key is not yet in the index, else it adds the url to the existing entry
+
+    Input:
+        writer: IndexWriter object
+        key: string
+        url: string
+        text: string
+
+    Returns:
+        None
     """
-    # create schema, index and writer if does not exist yet
+    # create index if does not exist yet
     if os.path.exists("indexdir"):
         idx = open_dir("indexdir") 
     else:
@@ -32,11 +38,14 @@ def create_entry(writer, key, url, text):
 
     # if there is a url already, combine them and add that to the key, if not make a new entry for that key
     if result:
+        # split the existing urls at \n
         old_urls = result[0]["url"].split("\n")
 
+        # also check if the new url was already added to this key
         if url not in old_urls:
             old_urls.append(url)
 
+        # join the urls with \n
         combined_urls = "\n".join(old_urls)
 
         writer.update_document(key=key, url=combined_urls, text=text)
@@ -51,13 +60,13 @@ def retrieve_data(idx, key):
     Get the stored urls for a given key.
 
     Input:
-        idx: index.idx
+        idx: index object
         key: string
 
     Return: 
-        results object??
+        hits: list of hits
     """
-    # Retrieving data with a searcher
+    # Retrieving data of a key with a searcher
     with idx.searcher() as searcher:
         # find entries with the key
         query = QueryParser("key", idx.schema).parse(key)
@@ -65,34 +74,9 @@ def retrieve_data(idx, key):
 
         hits = []
 
-        # print all results and add them to hits
+        # add the results to hits
         for r in results:
-            #print(r)
             hits.append({"key": r["key"], "url": r["url"], "text": r["text"]})
 
         return hits
 
-with idx.searcher() as searcher:
-    for doc in searcher.documents():
-        print(doc)
-
-"""# now let's add some texts (=documents)
-writer.add_document(title=u"First document", content=u"This is the first document we've added!")
-writer.add_document(title=u"Second document", content=u"The second one is even more interesting!")
-writer.add_document(title=u"Songtext", content=u"Music was my first love and it will be the last")"""
-
-"""# write the index to the disk
-writer.commit()
-
-# Retrieving data
-from whoosh.qparser import QueryParser
-with idx.searcher() as searcher:
-    # find entries with the words 'first' AND 'last'
-    query = QueryParser("content", idx.schema).parse("first last")
-    results = searcher.search(query)
-
-    # print all results
-    for r in results:
-        print(r)
-
-print(schema) """  
