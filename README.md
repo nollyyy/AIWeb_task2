@@ -17,6 +17,7 @@ In case of problems try to delete "indexdir" from files and let it rebuild.
 ## Functions
 
 **create_entry(writer, key, url, text):**
+    
     """
     Creates a new entry if the key is not yet in the index, else it adds the url to the existing entry
 
@@ -31,6 +32,7 @@ In case of problems try to delete "indexdir" from files and let it rebuild.
     """
 
 **retrieve_data(idx, key):**
+    
     """
     Get the stored urls for a given key.
 
