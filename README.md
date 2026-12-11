@@ -1,6 +1,6 @@
 # Search Engine
 
-Our Search Engine uses Whoosh and Beautiful Soup to crawl and index the web.
+Our Search Engine uses Whoosh and Beautiful Soup to crawl and index the web. The user can type in a random search word and is presented with links to all the websites that include it.
 
 ## Installation
 
