@@ -17,12 +17,14 @@ def searchwords():
     rev = request.args['rev']
     revwords = rev
     result = index.retrieve_data(index.idx, revwords)
+    exmpl = "not found"
     if result:
         links = result[0]["url"].split("\n")
+        exmpl = result[0]["text"][:100]
     else:
         links = []
         
-    exmpl = "hi, ich bin später ein Beispielsatz."
+    #exmpl = "hi, ich bin später ein Beispielsatz."
 
     # links=[]
     # for revwordy in revwords:

@@ -24,6 +24,7 @@ from bs4 import BeautifulSoup
 from urllib.parse import urldefrag, urljoin, urlparse
 import index
 
+
 # where to start crawling and the root_domain so we can stay on the same server
 root = "http://info.cern.ch/hypertext/WWW/TheProject.html"
 root_domain = urlparse(root).hostname
@@ -36,7 +37,7 @@ agenda = [root] # what to crawl next
 #count = 0
 
 # aha es macht also einen stack
-while agenda and len(vis_list)<5:
+while agenda and len(vis_list)<1:
     url = agenda.pop()
 
     # check if the url has been visited already and if still on server??
@@ -83,6 +84,8 @@ while agenda and len(vis_list)<5:
                 agenda.append(target)   
 
         # analyse and update index
+        p_list = soup.find_all('p')
+        p_list = [element.get_text(" ", strip=True) for element in p_list]
         text = soup.get_text(" ",strip=True)
         keys = text.lower().split()
 
@@ -92,7 +95,7 @@ while agenda and len(vis_list)<5:
         for key in keys:
             # create a writer for whoosh
             writer = index.idx.writer()
-            index.create_entry(writer, key, target)
+            index.create_entry(writer, key, target, "\n".join(p_list))
 
         # update visited list with url
         vis_list.append(url)

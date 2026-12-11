@@ -6,7 +6,7 @@ from whoosh.qparser import QueryParser
 import os
 
 # define schema with title and content
-schema = Schema(key=ID(stored=True, unique=True), url=TEXT(stored=True))
+schema = Schema(key=ID(stored=True, unique=True), url=TEXT(stored=True), text=TEXT(stored=True))
         
 # Create an index in the directory indexdr (the directory must already exist!)
 #idx = create_in("indexdir", schema)
@@ -16,7 +16,7 @@ else:
     os.mkdir("indexdir")
     idx = create_in("indexdir", schema)
 
-def create_entry(writer, key, url):
+def create_entry(writer, key, url, text):
     """
     title, content: string
     """
@@ -39,10 +39,10 @@ def create_entry(writer, key, url):
 
         combined_urls = "\n".join(old_urls)
 
-        writer.update_document(key=key, url=combined_urls)
+        writer.update_document(key=key, url=combined_urls, text=text)
         writer.commit()
     else:
-        writer.add_document(key=key, url=url)
+        writer.add_document(key=key, url=url, text=text)
         writer.commit()
         
 
@@ -68,11 +68,13 @@ def retrieve_data(idx, key):
         # print all results and add them to hits
         for r in results:
             #print(r)
-            hits.append({"key": r["key"], "url": r["url"]})
+            hits.append({"key": r["key"], "url": r["url"], "text": r["text"]})
 
         return hits
 
-
+with idx.searcher() as searcher:
+    for doc in searcher.documents():
+        print(doc)
 
 """# now let's add some texts (=documents)
 writer.add_document(title=u"First document", content=u"This is the first document we've added!")
