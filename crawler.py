@@ -1,49 +1,28 @@
-"""
-Create a `crawler.py` file and define the skeleton of the crawling algorithm:
-Crawl (=get and parse) all HTML pages on a certain server
-that can directly or indirectly be reached from a start URL
-by following links on the pages.
-Do not follow links to URLs on other servers and only process HTML responses.
-Test the crawler with a simple website, e.g., https://info.cern.ch/hypertext/WWW/TheProject.html
-"""
-
-# Crawling algorithm
-
-# Initialize stack with start URL d
-# While stack is not empty: d
-    # Pop first URL d
-    # If not visited recently:
-        # Get the content
-        # Analyse it and updates the index
-        # Analyse it, find links to other websites and add links to stack (push)
-        # Update visited lst
-
-
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urldefrag, urljoin, urlparse
 import index
 
 
-# where to start crawling and the root_domain so we can stay on the same server
+# where to start crawling and the root domain so we can stay on the same server
 root = "http://info.cern.ch/hypertext/WWW/TheProject.html"
 root_domain = urlparse(root).hostname
 
-# visited list
+# list of visited urls
 vis_list = []
 
-agenda = [root] # what to crawl next
+# a stack that decides what to crawl next, initialized with the root
+agenda = [root] 
 
-#count = 0
-
-# aha es macht also einen stack
-while agenda and len(vis_list)<1:
+# loop while there are still urls in agenda AND a safety stop
+while agenda and len(vis_list)<5:
+    # take the first url
     url = agenda.pop()
 
-    # check if the url has been visited already and if still on server??
+    # check if the url has been visited already
     if url not in vis_list:
 
-        # get the content (here because it always stopped completely when it could not connect)
+        # get the content (if it is possible to access, if not then skip)
         try:
             r = requests.get(
                 url,
@@ -62,6 +41,7 @@ while agenda and len(vis_list)<1:
         if r.status_code != 200:
             continue
 
+        # filters only for html
         content_type = r.headers.get("Content-Type", "")
         if "text/html" not in content_type.lower():
             continue
@@ -69,31 +49,29 @@ while agenda and len(vis_list)<1:
         # Parse the page and find all links
         soup = BeautifulSoup(r.content, "html.parser")
 
+        # go through each link
         for link in soup.select("a[href]"):
                 
             # Get the absolute URL of the link, and remove any fragment (the part after #)
             target, _ = urldefrag(urljoin(r.url, link["href"]))
 
-            # get domain of target so we can stay on same server
+            # check if we are still on same server
             target_domain = urlparse(target).hostname
-
             if target_domain == root_domain:
                 print("Found ", target)
 
-                # add the links to agenda stack
+                # add the link to agenda
                 agenda.append(target)   
 
-        # analyse and update index
         p_list = soup.find_all('p')
         p_list = [element.get_text(" ", strip=True) for element in p_list]
+
+        # get the keys
         text = soup.get_text(" ",strip=True)
         keys = text.lower().split()
 
-
-        # also iwie muss man noch zugreifen mit whoosh und das alles checken lol, 
-        # vielleicht auch noch eine funktion in index um einträge zu checken? nicht nur zu receiven
         for key in keys:
-            # create a writer for whoosh
+            # create a writer for whoosh and add keys with urls to index
             writer = index.idx.writer()
             index.create_entry(writer, key, target, "\n".join(p_list))
 
@@ -102,10 +80,4 @@ while agenda and len(vis_list)<1:
 
 
 # check check check
-print(len(vis_list))
-#print(len(index.idx))
-#d2 = dict(list(index.idx.items())[:3])
-#print(d2)
-print("yuhuuu")
-
-#(target_domain == root_domain or 
+print("Number of visited pages: " + len(vis_list))
