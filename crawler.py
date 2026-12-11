@@ -65,8 +65,8 @@ while agenda and len(vis_list)<2:
                 agenda.append(target)   
 
         para = soup.find('p')
-        para = para.get_text(" ", strip=True)[:200] + ("...")
-        p_list.append(para)
+        para = para.get_text(" ", strip=True)[:100] + ("...")
+        #p_list.append(para)
 
         # get the keys
         text = soup.get_text(" ",strip=True)
@@ -76,7 +76,7 @@ while agenda and len(vis_list)<2:
         for key in keys:
             # create a writer for whoosh and add keys with urls to index
             writer = index.idx.writer()
-            index.create_entry(writer, key, url, p_list)
+            index.create_entry(writer, key, url, para)
             count += 1
 
         # update visited list with url
